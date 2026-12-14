@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-14
+
 ### Added
 
 - **CLI Version Flag**: Added `--version` flag wired to `internal/cmd.Version` via GoReleaser ldflags.
@@ -78,7 +80,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial import of `kubectl-crdlist` TUI plugin with BubbleTea v2 / LipGloss v2, Catppuccin Mocha YAML syntax highlighting via Chroma, GoReleaser packaging (`deb`, `rpm`, Homebrew cask, NUR Nix package, Krew manifest), and read-only CRD/resource/YAML browsing.
 
-[Unreleased]: https://github.com/xenOs76/kubectl-crdlist/compare/0.3.0...HEAD
+[Unreleased]: https://github.com/xenOs76/kubectl-crdlist/compare/0.4.0...HEAD
+[0.4.0]: https://github.com/xenOs76/kubectl-crdlist/compare/0.3.0...0.4.0
 [0.3.0]: https://github.com/xenOs76/kubectl-crdlist/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/xenOs76/kubectl-crdlist/compare/0.1.2...0.2.0
 [0.1.2]: https://github.com/xenOs76/kubectl-crdlist/compare/0.1.1...0.1.2
