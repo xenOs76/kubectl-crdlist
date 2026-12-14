@@ -54,6 +54,3 @@ jobs:
             dist/*.rpm
             dist/*.apk
             dist/*_checksums.txt
-
-      - name: Refresh Go Report Card
-        uses: creekorful/goreportcard-action@v1.0
