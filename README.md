@@ -1,7 +1,5 @@
 # kubectl-crdlist
 
-[![Go Report Card](https://goreportcard.com/badge/github.com/xenos76/kubectl-crdlist)](https://goreportcard.com/report/github.com/xenos76/kubectl-crdlist)
-
 <p align="center">
     <img width="450" alt="Kubectl CRDlist Logo" src="./assets/img/kubectl_crdlist_logo.png"/></br>
     <b>Kubectl plugin to browse CRDs on Kubernetes</b>
