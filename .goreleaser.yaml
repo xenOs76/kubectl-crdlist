@@ -29,8 +29,11 @@ builds:
     goarch:
       - amd64
       - arm64
+    ignore:
+      - goos: darwin
+        goarch: amd64
     ldflags:
-      - -s -w -X github.com/xenos76/kubectl-crdlist/cmd.Version={{.Version}}
+      - -s -w -X github.com/xenos76/kubectl-crdlist/internal/cmd.Version={{.Version}}
 
 archives:
   - name_template: >-
@@ -58,6 +61,7 @@ nfpms:
     description: kubectl-crdlist, CRD visualization plugin for Kubernetes.
     license: MIT
     formats:
+      - apk
       - deb
       - rpm
     release: "1"

@@ -65,7 +65,7 @@ func TestEditorCommandUsesKubeEditor(t *testing.T) {
 	cmd, err := editorCommand(context.Background(), "/tmp/example.yaml")
 	require.NoError(t, err)
 	assert.Equal(t, "/bin/sh", cmd.Path)
-	assert.Equal(t, []string{"-c", `nano "/tmp/example.yaml"`}, cmd.Args[1:])
+	assert.Equal(t, []string{"-c", `nano "$1"`, "--", "/tmp/example.yaml"}, cmd.Args[1:])
 }
 
 func TestBeginResourceEditWritesManifest(t *testing.T) {

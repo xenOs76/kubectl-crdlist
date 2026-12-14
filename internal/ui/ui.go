@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
@@ -422,25 +423,26 @@ func (m Model) handleNamespaceToggle() (tea.Model, tea.Cmd) {
 	return m, nil
 }
 
-// handleBackspace deletes the last character from the current filter.
+// handleBackspace deletes the last rune from the current filter.
 func (m *Model) handleBackspace() {
 	inListState := m.State == model.StateCRDList ||
 		m.State == model.StateResourceList ||
 		m.State == model.StateGroupResourceList
 
 	if inListState && len(m.Filter) > 0 {
-		m.Filter = m.Filter[:len(m.Filter)-1]
+		runes := []rune(m.Filter)
+		m.Filter = string(runes[:len(runes)-1])
 		m.applyFilter()
 	}
 }
 
-// handleDefaultKey appends a character to the current filter.
+// handleDefaultKey appends a single rune to the current filter.
 func (m *Model) handleDefaultKey(k string) {
 	inListState := m.State == model.StateCRDList ||
 		m.State == model.StateResourceList ||
 		m.State == model.StateGroupResourceList
 
-	if inListState && len(k) == 1 {
+	if inListState && utf8.RuneCountInString(k) == 1 {
 		m.Filter += k
 		m.applyFilter()
 	}
@@ -564,9 +566,14 @@ func (m *Model) moveDownYAML(amount int) {
 	}
 }
 
+// visibleRows returns the number of list/content rows that fit in the viewport.
+func (m Model) visibleRows() int {
+	return max(m.Height-8, 1)
+}
+
 // moveDownCRD moves the CRD list cursor down.
 func (m *Model) moveDownCRD(amount int) {
-	maxHeight := m.Height - 8
+	maxHeight := m.visibleRows()
 
 	m.CrdCursor += amount
 	if m.CrdCursor >= len(m.FilteredCRDs) {
@@ -588,7 +595,7 @@ func (m *Model) moveDownCRD(amount int) {
 
 // moveDownRes moves the resource list cursor down.
 func (m *Model) moveDownRes(amount int) {
-	maxHeight := m.Height - 8
+	maxHeight := m.visibleRows()
 
 	m.ResourceCursor += amount
 	if m.ResourceCursor >= len(m.FilteredResources) {
@@ -783,7 +790,7 @@ func (m Model) renderCRDList(s *strings.Builder) {
 	s.WriteString(headerStyle.Render(fmt.Sprintf("%-40s %-60s", "GROUP", "CRD NAME")))
 	s.WriteString("\n")
 
-	maxItems := m.Height - 8
+	maxItems := m.visibleRows()
 	start := m.CrdScrollOffset
 	end := start + maxItems
 
@@ -823,7 +830,7 @@ func (m Model) renderResourceList(s *strings.Builder) {
 	s.WriteString(headerStyle.Render(fmt.Sprintf("%-40s %-40s", "NAMESPACE", "NAME")))
 	s.WriteString("\n")
 
-	maxItems := m.Height - 8
+	maxItems := m.visibleRows()
 	start := m.ResScrollOffset
 	end := start + maxItems
 
@@ -869,7 +876,7 @@ func (m Model) renderGroupResourceList(s *strings.Builder) {
 	s.WriteString(headerStyle.Render(fmt.Sprintf("%-20s %-40s %-40s", "NAMESPACE", "CRD NAME", "RESOURCE NAME")))
 	s.WriteString("\n")
 
-	maxItems := m.Height - 8
+	maxItems := m.visibleRows()
 	start := m.ResScrollOffset
 	end := start + maxItems
 
@@ -903,7 +910,7 @@ func (m Model) renderYAMLView(s *strings.Builder) {
 	lines := strings.Split(highlighted, "\n")
 
 	start := m.YamlScrollLine
-	end := start + (m.Height - 8)
+	end := start + m.visibleRows()
 
 	if end > len(lines) {
 		end = len(lines)

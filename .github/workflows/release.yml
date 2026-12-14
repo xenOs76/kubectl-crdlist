@@ -7,20 +7,22 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   goreleaser:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        go-version: ["1.26"]
+        go-version: ["1.27.5"]
 
     env:
       DOCKER_CLI_EXPERIMENTAL: "enabled"
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
@@ -44,5 +46,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GH_GORELEASER_TOKEN }}
 
-      - name: Refresh Go Report Card
-        uses: creekorful/goreportcard-action@v1.0
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist/*.deb
+            dist/*.rpm
+            dist/*.apk
+            dist/*_checksums.txt

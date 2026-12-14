@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-	"strconv"
 	"strings"
 
 	"github.com/xenos76/kubectl-crdlist/internal/model"
@@ -224,7 +223,7 @@ func editorCommand(ctx context.Context, path string) (*exec.Cmd, error) {
 		shell = "/bin/sh"
 	}
 
-	script := strings.TrimSpace(editor) + " " + strconv.Quote(path)
+	script := strings.TrimSpace(editor) + ` "$1"`
 
-	return exec.CommandContext(ctx, shell, "-c", script), nil
+	return exec.CommandContext(ctx, shell, "-c", script, "--", path), nil
 }

@@ -1,67 +1,71 @@
 package main
 
 import (
+	"bytes"
+	"errors"
 	"testing"
 
-	"k8s.io/cli-runtime/pkg/genericclioptions"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
-func TestConfigFlagsInitialization(t *testing.T) {
-	// Test that configFlags is properly initialized
-	flags := genericclioptions.NewConfigFlags(true)
+func TestRunSuccess(t *testing.T) {
+	origExec := executeFn
 
-	if flags == nil {
-		t.Fatal("NewConfigFlags returned nil")
-	}
+	t.Cleanup(func() { executeFn = origExec })
 
-	if flags.Namespace == nil {
-		t.Error("Namespace flag not initialized")
-	}
+	executeFn = func() error { return nil }
 
-	if flags.Context == nil {
-		t.Error("Context flag not initialized")
-	}
+	var stderr bytes.Buffer
 
-	if flags.ClusterName == nil {
-		t.Error("ClusterName flag not initialized")
-	}
+	code := run(&stderr)
+
+	assert.Equal(t, 0, code)
+	assert.Empty(t, stderr.String())
 }
 
-func TestConfigFlagsNamespaceFlag(t *testing.T) {
-	tests := []struct {
-		name    string
-		ns      string
-		wantErr bool
-	}{
-		{
-			name:    "default namespace",
-			ns:      "default",
-			wantErr: false,
-		},
-		{
-			name:    "custom namespace",
-			ns:      "kube-system",
-			wantErr: false,
-		},
-		{
-			name:    "empty namespace",
-			ns:      "",
-			wantErr: false,
-		},
-	}
+func TestRunError(t *testing.T) {
+	origExec := executeFn
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			flags := genericclioptions.NewConfigFlags(true)
-			flags.Namespace = &tt.ns
+	t.Cleanup(func() { executeFn = origExec })
 
-			if flags.Namespace == nil {
-				t.Error("Namespace not set")
-			}
+	executeFn = func() error { return errors.New("boom") }
 
-			if *flags.Namespace != tt.ns {
-				t.Errorf("Namespace = %q, want %q", *flags.Namespace, tt.ns)
-			}
-		})
-	}
+	var stderr bytes.Buffer
+
+	code := run(&stderr)
+
+	assert.Equal(t, 1, code)
+	assert.Contains(t, stderr.String(), "Error: boom")
+}
+
+func TestMainSuccessAndError(t *testing.T) {
+	origExec := executeFn
+	origExit := exitFn
+
+	t.Cleanup(func() {
+		executeFn = origExec
+		exitFn = origExit
+	})
+
+	t.Run("success does not call exit", func(t *testing.T) {
+		called := false
+		executeFn = func() error { return nil }
+		exitFn = func(int) { called = true }
+
+		main()
+
+		assert.False(t, called)
+	})
+
+	t.Run("error calls exit with 1", func(t *testing.T) {
+		var exitCode int
+
+		executeFn = func() error { return errors.New("failed") }
+		exitFn = func(code int) { exitCode = code }
+
+		main()
+
+		require.Equal(t, 1, exitCode)
+	})
 }

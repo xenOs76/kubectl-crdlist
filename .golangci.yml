@@ -46,7 +46,7 @@ linters:
           disabled: true
           exclude: [""]
         - name: exported
-          disabled: true
+          disabled: false
 
         - name: line-length-limit
           severity: warning
@@ -67,10 +67,21 @@ linters:
           exclude: [""]
           arguments: [15]
 
+        - name: epoch-naming
+          disabled: true
+
         - name: unhandled-error
           severity: warning
           disabled: false
           exclude: [""]
+          arguments:
+            - "fmt.Print"
+            - "fmt.Printf"
+            - "fmt.Println"
+            - "fmt.Fprint"
+            - "fmt.Fprintf"
+            - "fmt.Fprintln"
+            - "strings.Builder.WriteString"
 
   exclusions:
     generated: lax
@@ -87,7 +98,7 @@ linters:
       - third_party$
       - builtin$
       - examples$
-      - "vendor/*"
+      - "(^|.*/|\\\\)vendor/.*"
 
 formatters:
   enable:
