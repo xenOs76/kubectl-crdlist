@@ -12,17 +12,30 @@ import (
 	"k8s.io/cli-runtime/pkg/genericclioptions"
 )
 
-var configFlags *genericclioptions.ConfigFlags
+// Version is the build version injected via ldflags.
+var Version = "dev"
 
-// Execute runs the root command and returns an error if any.
-func Execute() error {
-	configFlags = genericclioptions.NewConfigFlags(true)
+type (
+	clientFactory func(*genericclioptions.ConfigFlags) (*k8s.Client, error)
+	programRunner func(context.Context, tea.Model) error
+)
+
+func defaultProgramRunner(ctx context.Context, m tea.Model) error {
+	p := tea.NewProgram(m, tea.WithContext(ctx))
+	_, err := p.Run()
+
+	return err
+}
+
+func newRootCmd(newClient clientFactory, runProgram programRunner) *cobra.Command {
+	configFlags := genericclioptions.NewConfigFlags(true)
 
 	rootCmd := &cobra.Command{
-		Use:   "kubectl-crdlist",
-		Short: "A TUI for browsing Kubernetes CRDs and their instances",
+		Use:     "kubectl-crdlist",
+		Short:   "A TUI for browsing Kubernetes CRDs and their instances",
+		Version: Version,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			k, err := k8s.NewClient(configFlags)
+			k, err := newClient(configFlags)
 			if err != nil {
 				return err
 			}
@@ -36,9 +49,8 @@ func Execute() error {
 			defer cancel()
 
 			m := ui.NewModel(ctx, cancel, k, ns)
-			p := tea.NewProgram(m, tea.WithContext(ctx))
 
-			_, err = p.Run()
+			err = runProgram(ctx, m)
 			if err != nil {
 				// Ignore context cancellation errors on exit
 				if errors.Is(err, context.Canceled) || strings.Contains(err.Error(), "context canceled") {
@@ -54,5 +66,10 @@ func Execute() error {
 
 	configFlags.AddFlags(rootCmd.Flags())
 
-	return rootCmd.Execute()
+	return rootCmd
+}
+
+// Execute runs the root command and returns an error if any.
+func Execute() error {
+	return newRootCmd(k8s.NewClient, defaultProgramRunner).Execute()
 }

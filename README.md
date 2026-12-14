@@ -31,39 +31,68 @@ go install github.com/xenos76/kubectl-crdlist@latest
 
 Release binaries and DEB, RPM, APK packages can be downloaded from the
 [repo's releases section](https://github.com/xenOs76/kubectl-crdlist/releases).\
-Binaries and packages are built for Linux and MacOS, `amd64` and `arm64`.
+Binaries and packages are built for Linux (`amd64`, `arm64`) and macOS
+(`arm64`).
 
-### APT
+### APT (Debian / Ubuntu)
 
-Configure the repo the following way:
+Import the OS76 repository GPG signing key and configure the APT source:
 
 ```shell
-echo "deb [trusted=yes] https://repo.os76.xyz/apt stable main" | sudo tee /etc/apt/sources.list.d/os76.list
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://repo.os76.xyz/keys/os76-repo.gpg | sudo tee /etc/apt/keyrings/os76-repo.gpg >/dev/null
+cat <<'EOF' | sudo tee /etc/apt/sources.list.d/os76.sources >/dev/null
+Types: deb
+URIs: https://repo.os76.xyz/apt
+Suites: stable
+Components: main
+Signed-By: /etc/apt/keyrings/os76-repo.gpg
+EOF
 ```
 
-then:
+Then install `kubectl-crdlist`:
 
 ```shell
 sudo apt-get update && sudo apt-get install -y kubectl-crdlist
 ```
 
-### YUM
+### YUM / DNF (RHEL / Rocky / Fedora)
 
-Configure the repo the following way:
+Configure the signed repository (with both package and metadata GPG
+verification enabled):
 
 ```shell
-echo '[os76]
+cat <<'EOF' | sudo tee /etc/yum.repos.d/os76.repo >/dev/null
+[os76]
 name=OS76 Yum Repo
 baseurl=https://repo.os76.xyz/yum/$basearch/
 enabled=1
-gpgcheck=0
-repo_gpgcheck=0' | sudo tee /etc/yum.repos.d/os76.repo
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://repo.os76.xyz/keys/os76-repo.asc
+EOF
 ```
 
-then:
+Then install `kubectl-crdlist`:
 
 ```shell
-sudo yum install kubectl-crdlist
+sudo dnf makecache && sudo dnf install -y kubectl-crdlist
+```
+
+### APK (Alpine Linux)
+
+Import the OS76 APK RSA signing key and add the repository:
+
+```shell
+sudo curl -fsSL https://repo.os76.xyz/keys/repo@os76.xyz.rsa.pub \
+  -o /etc/apk/keys/repo@os76.xyz.rsa.pub
+echo "https://repo.os76.xyz/apk" | sudo tee -a /etc/apk/repositories >/dev/null
+```
+
+Then install `kubectl-crdlist`:
+
+```shell
+sudo apk update && sudo apk add kubectl-crdlist
 ```
 
 ### Homebrew
